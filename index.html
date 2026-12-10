@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d35a1a">
+<meta name="theme-color" content="#9a3412">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1272,8 +1272,8 @@ function bindCodLotes(){ const R=document.getElementById('clR'), E=document.getE
     document.querySelectorAll('tr[data-m]').forEach(tr=>{ const m=D('materias').find(x=>x.id===tr.dataset.m); if(m) upd(m,{codigo:tr.querySelector('[data-mc]').value.trim(),loteModo:tr.querySelector('[data-mm]').value,loteRegra:tr.querySelector('[data-mr]').value.trim()}); });
     save(); toast('Definições de lotes guardadas'); render(); };
   prev(); }
-const THEMES={'Verde (predefinido)':{pri:'#0f5c4d',top:'#0f5c4d',pri2:'#e3f0ec'},'Azul':{pri:'#1d4ed8',top:'#1e3a8a',pri2:'#e0e7ff'},'Bordeaux':{pri:'#9f1239',top:'#881337',pri2:'#ffe4e6'},'Laranja':{pri:'#c2410c',top:'#9a3412',pri2:'#ffedd5'},'Cinzento':{pri:'#374151',top:'#1f2937',pri2:'#e5e7eb'},'Roxo':{pri:'#6d28d9',top:'#4c1d95',pri2:'#ede9fe'},'Castanho':{pri:'#7c4a1e',top:'#5b3413',pri2:'#f3e8dc'}};
-function applyTheme(){ const t=S.empresa.theme; let el=document.getElementById('themeCss'); if(!el){ el=document.createElement('style'); el.id='themeCss'; document.head.appendChild(el); }
+const THEMES={'Verde':{pri:'#0f5c4d',top:'#0f5c4d',pri2:'#e3f0ec'},'Azul':{pri:'#1d4ed8',top:'#1e3a8a',pri2:'#e0e7ff'},'Bordeaux':{pri:'#9f1239',top:'#881337',pri2:'#ffe4e6'},'Laranja (predefinido)':{pri:'#c2410c',top:'#9a3412',pri2:'#ffedd5'},'Cinzento':{pri:'#374151',top:'#1f2937',pri2:'#e5e7eb'},'Roxo':{pri:'#6d28d9',top:'#4c1d95',pri2:'#ede9fe'},'Castanho':{pri:'#7c4a1e',top:'#5b3413',pri2:'#f3e8dc'}};
+function applyTheme(){ const t=S.empresa.theme||THEMES['Laranja (predefinido)']; let el=document.getElementById('themeCss'); if(!el){ el=document.createElement('style'); el.id='themeCss'; document.head.appendChild(el); }
   el.textContent=t?':root{--pri:'+t.pri+';--pri2:'+(t.pri2||'#e3f0ec')+'}.top{background:'+(t.top||t.pri)+'!important}.btn.p{background:'+t.pri+';border-color:'+t.pri+'}'+(t.bg?'html,body{background:'+t.bg+'}:root{--bg:'+t.bg+'}':''):'';
   const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',t?(t.top||t.pri):'#1f4a3d'); }
 function viewAparencia(){ let pref=''; try{ pref=localStorage.getItem('haccp_ui')||''; }catch(e){} const ed=lvl('aparencia')>=3; const d=S.empresa.uiDefault||'';
@@ -1286,7 +1286,7 @@ function viewAparencia(){ let pref=''; try{ pref=localStorage.getItem('haccp_ui'
    (ed?'<div class="row"><button class="btn p" id="thSave">Aplicar cores</button><button class="btn" id="thReset">Repor cores originais</button></div>':'')+'</div>'+
    '<div class="card sm mut">O logotipo da empresa define-se em <a href="#/empresa">Empresa e sectores</a> e aparece nos documentos impressos.</div>'; }
 function bindAparencia(){ const setT=t=>{ if(t) S.empresa.theme=t; else delete S.empresa.theme; S.empresa._m=nowLocal(); save(); applyTheme(); render(); toast('Cores aplicadas'); };
-  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{ const t=THEMES[b.dataset.th]; setT(b.dataset.th.startsWith('Verde')?null:{...t}); });
+  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{ const t=THEMES[b.dataset.th]; setT(b.dataset.th.startsWith('Laranja')?null:{...t}); });
   const sv=document.getElementById('thSave'); if(sv) sv.onclick=()=>setT({pri:document.getElementById('thP').value,top:document.getElementById('thT').value,pri2:document.getElementById('thS').value,bg:document.getElementById('thB').value==='#f4f6f5'?'':document.getElementById('thB').value});
   const rs=document.getElementById('thReset'); if(rs) rs.onclick=()=>setT(null); document.querySelectorAll('#view input[name=uiD]').forEach(i=>i.onchange=()=>{ S.empresa.uiDefault=i.value; S.empresa._m=nowLocal(); save(); toast('Predefinição guardada'); render(); });
   document.querySelectorAll('#view input[name=uiL]').forEach(i=>i.onchange=()=>{ try{ if(i.value==='emp') localStorage.removeItem('haccp_ui'); else localStorage.setItem('haccp_ui',i.value); }catch(e){} toast('Guardado neste dispositivo'); render(); }); }
