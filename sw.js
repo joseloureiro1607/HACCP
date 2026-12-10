@@ -1,5 +1,5 @@
 /* Service worker — permite instalar a app e abri-la sem internet. */
-const VERSION = 'haccp-v44-beta3';
+const VERSION = 'haccp-v44-beta4';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
