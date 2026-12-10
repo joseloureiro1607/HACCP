@@ -1272,10 +1272,17 @@ function bindCodLotes(){ const R=document.getElementById('clR'), E=document.getE
     document.querySelectorAll('tr[data-m]').forEach(tr=>{ const m=D('materias').find(x=>x.id===tr.dataset.m); if(m) upd(m,{codigo:tr.querySelector('[data-mc]').value.trim(),loteModo:tr.querySelector('[data-mm]').value,loteRegra:tr.querySelector('[data-mr]').value.trim()}); });
     save(); toast('Definições de lotes guardadas'); render(); };
   prev(); }
-const THEMES={'Verde':{pri:'#0f5c4d',top:'#0f5c4d',pri2:'#e3f0ec'},'Azul':{pri:'#1d4ed8',top:'#1e3a8a',pri2:'#e0e7ff'},'Bordeaux':{pri:'#9f1239',top:'#881337',pri2:'#ffe4e6'},'Laranja (predefinido)':{pri:'#c2410c',top:'#9a3412',pri2:'#ffedd5'},'Cinzento':{pri:'#374151',top:'#1f2937',pri2:'#e5e7eb'},'Roxo':{pri:'#6d28d9',top:'#4c1d95',pri2:'#ede9fe'},'Castanho':{pri:'#7c4a1e',top:'#5b3413',pri2:'#f3e8dc'}};
+const THEMES={'Verde':{pri:'#0f5c4d',top:'#0f5c4d',pri2:'#e3f0ec'},'Azul':{pri:'#1d4ed8',top:'#1e3a8a',pri2:'#e0e7ff'},'Bordeaux':{pri:'#9f1239',top:'#881337',pri2:'#ffe4e6'},'Laranja (predefinido)':{pri:'#c2410c',top:'#9a3412',pri2:'#ffedd5'},'Cinzento':{pri:'#374151',top:'#1f2937',pri2:'#e5e7eb'},'Roxo':{pri:'#6d28d9',top:'#4c1d95',pri2:'#ede9fe'},'Castanho':{pri:'#7c4a1e',top:'#5b3413',pri2:'#f3e8dc'},'Amarelo escuro':{pri:'#a16207',top:'#854d0e',pri2:'#fef3c7'},'Preto':{pri:'#111827',top:'#000000',pri2:'#e5e7eb'},'Branco':{pri:'#374151',top:'#ffffff',pri2:'#f3f4f6'}};
+/* manifest com a cor da barra (o Android usa-a na barra de navegação ao instalar) */
+const MANIFEST_CORES=Object.values(THEMES).map(t=>t.top.toLowerCase());
+function manifestHref(c){ return MANIFEST_CORES.includes(c)?'manifest-'+c.slice(1)+'.json':'manifest.json'; }
+const claro=h=>{ const m=/^#?([0-9a-f]{6})$/i.exec(h||''); if(!m) return false; const n=parseInt(m[1],16); return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255>0.62; };
 function applyTheme(){ const t=S.empresa.theme||THEMES['Laranja (predefinido)']; let el=document.getElementById('themeCss'); if(!el){ el=document.createElement('style'); el.id='themeCss'; document.head.appendChild(el); }
   el.textContent=t?':root{--pri:'+t.pri+';--pri2:'+(t.pri2||'#e3f0ec')+'}.top{background:'+(t.top||t.pri)+'!important}.btn.p{background:'+t.pri+';border-color:'+t.pri+'}'+(t.bg?'html,body{background:'+t.bg+'}:root{--bg:'+t.bg+'}':''):'';
-  const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',t?(t.top||t.pri):'#1f4a3d'); }
+  const top=t?(t.top||t.pri):'#1f4a3d';
+  if(t&&claro(top)) el.textContent+='.top,.top b,.top small,.top button,.top .tsync,.top #tUser,.top #tUser *{color:#16211e!important}.top button,.top .tsync,.top .tinst{background:rgba(0,0,0,.06)!important;border-color:rgba(0,0,0,.2)!important}.top{border-bottom:1px solid #e5e7eb}';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content',top);
+  const lm=document.querySelector('link[rel=manifest]'); if(lm){ const h=manifestHref(top.toLowerCase()); if(lm.getAttribute('href')!==h) lm.setAttribute('href',h); } }
 function viewAparencia(){ let pref=''; try{ pref=localStorage.getItem('haccp_ui')||''; }catch(e){} const ed=lvl('aparencia')>=3; const d=S.empresa.uiDefault||'';
   const opt=(name,val,cur,dis)=>'<label style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><input type="radio" name="'+name+'" value="'+val+'"'+(cur===val?' checked':'')+(dis?' disabled':'')+' style="width:auto"> '+({botoes:'Botões grandes (modo tablet)',lista:'Menu lateral (lista)','':'Automático — botões no telemóvel e tablet, lista no computador'}[val])+'</label>';
   return '<h1>Aparência e menus</h1><p class="sub">Escolha como os menus aparecem. A predefinição da empresa aplica-se a todos os dispositivos; cada dispositivo pode ter a sua escolha.</p>'+
